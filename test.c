@@ -3,6 +3,7 @@
 // run:   ./test att_faces
 
 #include <stdio.h>
+#include <time.h>
 #include "lbph.h"
 
 #define W 92    // photo width
@@ -79,18 +80,20 @@ int main(int argc, char *argv[]) {
     int use[N];
 
     // test 1: train on shots 1-5, test on 6-10
+    clock_t start = clock();
     for (int i = 0; i < N; i++) use[i] = (i % 10 < 5);
     int right = run(use);
-    printf("split test: %d/200 = %.1f%%\n", right, right / 2.0);
-
+    printf("split test: %d/200 = %.1f%% in %.2f s\n", right, right / 2.0, (double)(clock() - start) / CLOCKS_PER_SEC);
+    
     // test 2: 10 rounds, each round leaves out a different shot of every person
     int total = 0;
+    start = clock();
     for (int round = 0; round < 10; round++) {
         for (int i = 0; i < N; i++) use[i] = (i % 10 != round);
         total += run(use);
     }
-    printf("cross validation: %d/400 = %.1f%%\n", total, total / 4.0);
-
+    printf("cross validation: %d/400 = %.1f%% in %.2f s\n", total, total / 4.0, (double)(clock() - start) / CLOCKS_PER_SEC);
+    
     printf("random guessing: 2.5%%\n");
     return 0;
 }
